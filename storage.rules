@@ -1,0 +1,15 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    // El comodín debe ser un segmento completo ({archivo}); "{id}.jpg" no es válido.
+    match /inspecciones/{archivo} {
+      allow read: if request.auth != null;
+      allow create: if request.auth != null
+        && request.resource.size < 5 * 1024 * 1024
+        && request.resource.contentType.matches('image/.*');
+      // Reintento o limpieza: solo quien subió el archivo.
+      allow update, delete: if request.auth != null
+        && resource.metadata.tecnicoUid == request.auth.uid;
+    }
+  }
+}
